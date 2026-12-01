@@ -7,9 +7,9 @@
 > - the [Phase 1 exit review](phase-1-exit-review.md): open item 7, and what Amendment 1 moved into this phase;
 > - [`evals/README.md`](../../../evals/README.md): the run notes list what the eval runner must fix.
 >
-> Status: **draft, for the owner's approval.** Written by an agent on 2026-11-30, from `spike/phase-1` at `3fb24ec`.
-> It assumes the owner signs off the Phase 1 exit review first. The fourteen
-> [decisions](#decisions-for-the-owner) are open.
+> Status: **approved by the owner on 2026-11-30** (#70), with the fourteen [decisions](#decisions-for-the-owner)
+> accepted as recommended. Written by an agent the same day, from `spike/phase-1` at `3fb24ec`. It assumes the owner
+> signs off the Phase 1 exit review first.
 >
 > Work happens on `spike/phase-2` in the `Redislabs-Solution-Architects/spark-redis` fork. The owner cuts it from
 > `spike/phase-1` once Phase 1 is signed off and this plan merges there.
@@ -1090,7 +1090,10 @@ From Amendment 1 and Phase 1:
 
 ## Decisions for the owner
 
-| # | Question | Recommendation |
+**All fourteen accepted by the owner on 2026-11-30, as recommended.** The steps above follow them. D11, D13 and D14
+apply only if their step's check finds the case they cover: 2c2 for D11, 2f1 for D13, 2a2 for D14.
+
+| # | Question | Decision |
 |---|---|---|
 | D1 | **Where do the 3.x code and the 4.x code build?** Jedis 3.9 and Jedis 8 can't share a classpath | The 3.x code stays in `src/`, built by an unpublished `baseline-3x/` module on the reference line, until 2e4. `core/` is a Maven module, published as `com.redis:spark-redis-core_2.13`. `sql/` and `it/` are source trees that each `spark-4.<n>/` module builds, so the per-Spark coordinates don't change. Nothing in `src/` moves, so the fixture paths, the hook and the Phase 1 eval setups keep working |
 | D2 | **What does `core` take from Spark?** Spec §2 puts the table models' codecs in `core`, which depends on Jedis and slf4j only. But `StructType` is in `spark-sql-api` and `InternalRow` in `spark-catalyst`, and errors must be `SparkThrowable`s | **Only `spark-common-utils`, as `provided`, for the `SparkThrowable` interface.** The models work on the connector's own schema and value types, and `sql`'s `RowConverter` converts each row once (2a4). R2b's numbers show what that costs. The alternative, codecs in `sql` built per Spark line, saves the conversion but departs from §2's module table. **Error files:** §2.10 says one `error-conditions.json`; this plan uses one file per lane in the same format, which Spark's reader merges, so lanes don't edit one shared file. A test on each Spark line reads them with Spark's `ErrorClassesJsonReader` |
